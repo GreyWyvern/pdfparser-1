@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use PrinsFrank\PdfParser\Document\Dictionary\Dictionary;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryKey\DictionaryKey;
+use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Array\CIDFontWidths;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Integer\IntegerValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\SubtypeNameValue;
 use PrinsFrank\PdfParser\Document\Dictionary\DictionaryValue\Name\TypeNameValue;
@@ -89,6 +90,25 @@ class DictionaryTest extends TestCase {
                 null,
                 [(new NameObjectStringValue('A'))->value => new IntegerValue(42)],
             ))->getTypeForKey(DictionaryKey::A),
+        );
+    }
+
+    public function testGetValueForKeyWithReferenceToEmptyArray(): void {
+        $document = $this->createMock(Document::class);
+        $obj1 = new UncompressedObject($document, 1, 0, 42, 43, null, null, 44);
+
+        $obj2 = $this->createMock(UncompressedObject::class);
+        $obj2->expects(self::once())->method('getContent')->willReturn(new InMemoryStream('[ ]'));
+
+        $document->expects(self::once())
+            ->method('getObject')
+            ->with(2)
+            ->willReturn($obj2);
+
+        static::assertEquals(
+            new CIDFontWidths(),
+            (new Dictionary($obj1, [DictionaryKey::W->value => new ReferenceValue(2, 0)]))
+                ->getValueForKey(DictionaryKey::W, CIDFontWidths::class),
         );
     }
 

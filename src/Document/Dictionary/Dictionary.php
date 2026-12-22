@@ -75,7 +75,7 @@ readonly class Dictionary {
             $content = new InMemoryStream($content);
             $childReference = ReferenceValueArray::fromValue($content->toString())
                 ?? ReferenceValue::fromValue($content->toString());
-            if ($childReference !== null) {
+            if ($childReference instanceof ReferenceValue || ($childReference !== null && $childReference->referenceValues !== [])) {
                 $value = $childReference;
                 continue;
             }
